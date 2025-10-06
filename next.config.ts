@@ -1,0 +1,31 @@
+import type { NextConfig } from "next"
+
+const nextConfig: NextConfig = {
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "www.svgrepo.com",
+        pathname: "/show/**",
+      },
+      {
+        protocol: "https",
+        hostname: "ocaml.org",
+        pathname: "/logo/**",
+      },
+      {
+        protocol: "https",
+        hostname: "hebbkx1anhila5yf.public.blob.vercel-storage.com",
+      },
+    ],
+    unoptimized: true,
+  },
+}
+
+export default nextConfig
