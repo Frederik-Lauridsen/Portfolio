@@ -1,9 +1,7 @@
-"use client"
-
-import { Card } from "@/components/ui/card"
 import Image from "next/image"
-import { useState } from "react"
-import { ExternalLink } from "lucide-react"
+import { Reveal } from "@/components/reveal"
+import { SectionHeading } from "@/components/section-heading"
+import { cn } from "@/lib/utils"
 
 const projects = [
   {
@@ -50,65 +48,65 @@ const projects = [
 ]
 
 export default function Projects() {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
-
   return (
-    <section id="projects" className="py-20 px-4 sm:px-6 lg:px-8">
-      <div className="container mx-auto max-w-6xl">
-        <h2 className="text-4xl sm:text-5xl font-bold text-center text-white mb-4">Featured Projects</h2>
-        <p className="text-center text-white/80 mb-12 text-lg">
-          A selection of projects I've worked on during my studies
-        </p>
+    <section id="projects" className="scroll-mt-24 px-6 py-16 sm:py-20">
+      <div className="mx-auto max-w-3xl">
+        <SectionHeading
+          title="Featured Projects"
+          description="A selection of projects I've worked on during my studies."
+        />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {projects.map((project, index) => (
-            <Card
-              key={index}
-              className="overflow-hidden bg-white/95 backdrop-blur-sm hover:bg-white transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl border-2 border-[#0096c7]/20 group"
-              onMouseEnter={() => setHoveredIndex(index)}
-              onMouseLeave={() => setHoveredIndex(null)}
-            >
-              <div className="relative h-56 overflow-hidden">
-                <Image
-                  src={project.image || "/placeholder.svg"}
-                  alt={project.title}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-110"
-                />
+        <div className="grid gap-4 sm:grid-cols-2">
+          {projects.map((project, index) => {
+            const featured = index === 0
+            return (
+              <Reveal
+                as="article"
+                key={project.title}
+                delay={(index % 2) * 60}
+                className={cn(
+                  "flex flex-col rounded-[18px] border bg-card p-2 shadow-card",
+                  featured && "sm:col-span-2",
+                )}
+              >
+                {/* Inner radius = outer radius − padding, so the corners stay concentric. */}
                 <div
-                  className={`absolute inset-0 bg-gradient-to-t from-[#03045e] via-[#03045e]/50 to-transparent transition-opacity duration-300 ${
-                    hoveredIndex === index ? "opacity-80" : "opacity-60"
-                  }`}
-                />
-                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
-                  <div>
-                    <h3 className="text-2xl font-bold text-white mb-1">{project.title}</h3>
-                    <p className="text-white/80 text-sm">{project.period}</p>
-                  </div>
-                  <ExternalLink
-                    className={`w-6 h-6 text-white transition-all duration-300 ${
-                      hoveredIndex === index ? "opacity-100 translate-x-0" : "opacity-0 translate-x-2"
-                    }`}
+                  className={cn(
+                    "relative overflow-hidden rounded-[10px] bg-muted",
+                    featured ? "aspect-[16/10] sm:aspect-[2/1]" : "aspect-[16/10]",
+                  )}
+                >
+                  <Image
+                    src={project.image || "/placeholder.svg"}
+                    alt={`Screenshot of ${project.title}`}
+                    fill
+                    sizes={featured ? "(min-width: 768px) 752px, 100vw" : "(min-width: 768px) 368px, 100vw"}
+                    className="object-cover"
                   />
+                  <div className="absolute inset-0 rounded-[10px] ring-1 ring-inset ring-black/5 dark:ring-white/10" />
                 </div>
-              </div>
 
-              <div className="p-6">
-                <p className="text-[#023e8a] mb-4 leading-relaxed text-sm">{project.description}</p>
-
-                <div className="flex flex-wrap gap-2">
-                  {project.tags.map((tag, tagIndex) => (
-                    <span
-                      key={tagIndex}
-                      className="px-3 py-1 bg-[#caf0f8] text-[#03045e] rounded-lg text-xs font-medium hover:bg-[#90e0ef] transition-colors duration-200"
-                    >
-                      {tag}
+                <div className="flex flex-1 flex-col p-4 sm:p-5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h3 className="font-medium tracking-[-0.01em]">{project.title}</h3>
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {project.period.replace(" - ", " – ")}
                     </span>
-                  ))}
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
+                    {project.description}
+                  </p>
+                  <ul className="mt-auto flex flex-wrap gap-1.5 pt-5">
+                    {project.tags.map((tag) => (
+                      <li key={tag} className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
-            </Card>
-          ))}
+              </Reveal>
+            )
+          })}
         </div>
       </div>
     </section>

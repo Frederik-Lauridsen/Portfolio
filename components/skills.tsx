@@ -1,5 +1,6 @@
-import { Card } from "@/components/ui/card"
 import Image from "next/image"
+import { Reveal } from "@/components/reveal"
+import { SectionHeading } from "@/components/section-heading"
 
 const skillCategories = [
   {
@@ -50,37 +51,42 @@ const skillCategories = [
 
 export default function Skills() {
   return (
-    <section id="skills" className="py-20 px-4 sm:px-6 lg:px-8">
-      <div className="container mx-auto max-w-6xl">
-        <h2 className="text-4xl sm:text-5xl font-bold text-center text-white mb-4">Skills & Technologies</h2>
-        <p className="text-center text-white/80 mb-12 text-lg">Technologies I work with to build modern applications</p>
+    <section id="skills" className="scroll-mt-24 px-6 py-16 sm:py-20">
+      <div className="mx-auto max-w-3xl">
+        <SectionHeading
+          title="Skills & Technologies"
+          description="Technologies I work with to build modern applications."
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="divide-y rounded-[18px] border bg-card shadow-card">
           {skillCategories.map((category, index) => (
-            <Card
-              key={index}
-              className="p-8 bg-white/95 backdrop-blur-sm hover:bg-white transition-all duration-300 hover:scale-[1.02] border-2 border-[#0096c7]/20"
+            <Reveal
+              key={category.title}
+              delay={index * 60}
+              className="grid gap-4 p-5 sm:grid-cols-[11rem_1fr] sm:gap-8 sm:p-6"
             >
-              <h3 className="text-2xl font-bold text-[#03045e] mb-2">{category.title}</h3>
-              <p className="text-[#0077b6] text-sm mb-6">{category.description}</p>
-              <div className="flex flex-wrap gap-3">
-                {category.skills.map((skill, skillIndex) => (
-                  <div
-                    key={skillIndex}
-                    className="flex items-center gap-2 px-4 py-2 bg-[#caf0f8] text-[#03045e] rounded-lg text-sm font-medium hover:bg-[#90e0ef] transition-colors duration-200"
+              <div>
+                <h3 className="font-medium tracking-[-0.01em]">{category.title}</h3>
+                <p className="mt-1 text-sm leading-snug text-muted-foreground">{category.description}</p>
+              </div>
+              <ul className="flex flex-wrap content-start gap-2">
+                {category.skills.map((skill) => (
+                  <li
+                    key={skill.name}
+                    className="inline-flex h-8 items-center gap-2 rounded-lg border bg-background px-2.5 text-sm"
                   >
                     <Image
                       src={skill.logo || "/placeholder.svg"}
-                      alt={`${skill.name} logo`}
-                      width={20}
-                      height={20}
-                      className="object-contain"
+                      alt=""
+                      width={16}
+                      height={16}
+                      className="size-4 object-contain"
                     />
-                    <span>{skill.name}</span>
-                  </div>
+                    {skill.name}
+                  </li>
                 ))}
-              </div>
-            </Card>
+              </ul>
+            </Reveal>
           ))}
         </div>
       </div>
