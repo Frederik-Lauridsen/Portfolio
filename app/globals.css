@@ -232,3 +232,24 @@
     transform: none;
   }
 }
+
+/* ---------- Hero portrait entrance ---------- */
+
+@keyframes enter-photo {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: blur(6px);
+  }
+}
+
+.enter-photo {
+  animation: enter-photo 800ms var(--ease-out-strong) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter-photo {
+    animation-name: fade-in;
+  }
+}
