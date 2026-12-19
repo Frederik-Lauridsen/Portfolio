@@ -1,52 +1,56 @@
-import { Mail, Github, Linkedin } from "lucide-react"
+import { Github, Linkedin, Mail } from "lucide-react"
+import { CopyEmail } from "@/components/copy-email"
+import { Reveal } from "@/components/reveal"
+
+const EMAIL = "Frederikfaurholdt@gmail.com"
+
+const iconButton =
+  "pressable inline-flex size-10 items-center justify-center rounded-full border bg-card text-muted-foreground shadow-card hover:bg-muted hover:text-foreground"
 
 export default function Footer() {
   return (
-    <footer id="contact" className="bg-[#03045e] text-white py-16 px-4 sm:px-6 lg:px-8 border-t border-white/10">
-      <div className="container mx-auto max-w-4xl">
-        <div className="text-center mb-8">
-          <h3 className="text-3xl font-bold mb-4">Get In Touch</h3>
-          <p className="text-white/80 text-lg mb-8">
-            Feel free to reach out for collaborations or just a friendly chat!
+    <footer id="contact" className="scroll-mt-24 px-6 pt-16 pb-10 sm:pt-20">
+      <div className="mx-auto max-w-3xl">
+        <Reveal className="rounded-[18px] border bg-card p-6 shadow-card sm:p-8">
+          <h2 className="text-2xl font-semibold tracking-[-0.025em]">Get in touch</h2>
+          <p className="mt-2 max-w-md text-muted-foreground">
+            Feel free to reach out for collaborations or just a friendly chat.
           </p>
-        </div>
 
-        <div className="flex flex-col items-center gap-6 mb-8">
-          <a
-            href="mailto:Frederikfaurholdt@gmail.com"
-            className="flex items-center gap-3 text-white/90 hover:text-[#90e0ef] transition-colors duration-200 text-lg"
-          >
-            <Mail className="w-5 h-5" />
-            <span>Frederikfaurholdt@gmail.com</span>
-          </a>
-
-          <div className="flex gap-4">
+          <div className="mt-8 flex flex-wrap items-center gap-2">
+            <a
+              href={`mailto:${EMAIL}`}
+              className="pressable inline-flex h-10 min-w-0 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/85"
+            >
+              <Mail className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">{EMAIL}</span>
+            </a>
+            <CopyEmail email={EMAIL} />
+            <span aria-hidden className="mx-1 hidden h-5 w-px bg-border sm:block" />
             <a
               href="https://github.com/Frederik-Lauridsen"
               target="_blank"
               rel="noopener noreferrer"
-              className="p-3 bg-white/10 backdrop-blur-sm rounded-lg hover:bg-white/20 transition-all duration-200 hover:scale-110 border border-white/20"
-              aria-label="GitHub Profile"
+              className={iconButton}
+              aria-label="GitHub profile"
             >
-              <Github className="w-6 h-6" />
+              <Github className="size-4" aria-hidden />
             </a>
             <a
               href="https://www.linkedin.com/in/frederik-lauridsen/"
               target="_blank"
               rel="noopener noreferrer"
-              className="p-3 bg-white/10 backdrop-blur-sm rounded-lg hover:bg-white/20 transition-all duration-200 hover:scale-110 border border-white/20"
-              aria-label="LinkedIn Profile"
+              className={iconButton}
+              aria-label="LinkedIn profile"
             >
-              <Linkedin className="w-6 h-6" />
+              <Linkedin className="size-4" aria-hidden />
             </a>
           </div>
-        </div>
+        </Reveal>
 
-        <div className="border-t border-white/20 pt-8 text-center">
-          <p className="text-white/60">
-            © {new Date().getFullYear()} Frederik Lauridsen. Built with Next.js and Tailwind CSS.
-          </p>
-        </div>
+        <p className="mt-10 text-center text-sm text-muted-foreground">
+          © {new Date().getFullYear()} Frederik Lauridsen. Built with Next.js and Tailwind CSS.
+        </p>
       </div>
     </footer>
   )

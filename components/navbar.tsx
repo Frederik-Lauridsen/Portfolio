@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 
 const sections = [
@@ -11,68 +11,109 @@ const sections = [
   { id: "contact", label: "Contact" },
 ]
 
+const linkClass = "px-2.5 sm:px-3.5 py-1.5 rounded-full text-[13px] sm:text-sm font-medium whitespace-nowrap"
+
 export default function Navbar() {
-  const [activeSection, setActiveSection] = useState("hero")
+  const [active, setActive] = useState("hero")
+  const [clip, setClip] = useState<string | null>(null)
+  const [ready, setReady] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
 
+  // Track which section sits under the upper third of the viewport.
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 100
-      const windowHeight = window.innerHeight
-      const documentHeight = document.documentElement.scrollHeight
+    let frame = 0
 
-      // Check if we're at the bottom of the page
-      if (windowHeight + window.scrollY >= documentHeight - 50) {
-        setActiveSection("contact")
+    const update = () => {
+      frame = 0
+      const { innerHeight, scrollY } = window
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) {
+        setActive("contact")
         return
       }
 
+      const line = innerHeight * 0.35
+      let current = sections[0].id
       for (const section of sections) {
-        const element = document.getElementById(section.id)
-        if (element) {
-          const { offsetTop, offsetHeight } = element
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveSection(section.id)
-            break
-          }
-        }
+        const el = document.getElementById(section.id)
+        if (el && el.getBoundingClientRect().top <= line) current = section.id
       }
+      setActive(current)
     }
 
-    handleScroll() // Call once on mount
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
   }, [])
 
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id)
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" })
-    }
-  }
+  // The active pill is a duplicate of the list, clipped to the active link.
+  // Animating the clip gives one continuous shape and a perfect colour change.
+  const measure = useCallback(() => {
+    const container = containerRef.current
+    const link = linkRefs.current[active]
+    if (!container || !link) return
+    const right = container.offsetWidth - link.offsetLeft - link.offsetWidth
+    setClip(`inset(0 ${right}px 0 ${link.offsetLeft}px round 999px)`)
+  }, [active])
+
+  useLayoutEffect(() => {
+    measure()
+  }, [measure])
+
+  useEffect(() => {
+    window.addEventListener("resize", measure)
+    document.fonts?.ready.then(measure)
+    return () => window.removeEventListener("resize", measure)
+  }, [measure])
+
+  // Place the pill instantly on first paint; only animate later changes.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true))
+    return () => cancelAnimationFrame(id)
+  }, [])
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-[#03045e]/90 backdrop-blur-md border-b border-white/10">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <div className="flex-shrink-0">
-            <span className="text-xl font-bold text-white">Frederik Lauridsen</span>
-          </div>
-          <div className="flex gap-1">
-            {sections.map((section) => (
-              <button
-                key={section.id}
-                onClick={() => scrollToSection(section.id)}
-                className={cn(
-                  "px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200",
-                  activeSection === section.id
-                    ? "bg-[#0096c7] text-white"
-                    : "text-white/80 hover:bg-white/10 hover:text-white",
-                )}
-              >
-                {section.label}
-              </button>
-            ))}
-          </div>
+    <nav aria-label="Sections" className="fixed inset-x-0 top-3 sm:top-4 z-50 flex justify-center px-3">
+      <div
+        ref={containerRef}
+        className="relative flex rounded-full border bg-card/80 p-1 shadow-float backdrop-blur-md backdrop-saturate-150"
+      >
+        {sections.map((section) => (
+          <a
+            key={section.id}
+            ref={(el) => {
+              linkRefs.current[section.id] = el
+            }}
+            href={`#${section.id}`}
+            aria-current={active === section.id ? "true" : undefined}
+            className={cn(linkClass, "pressable text-muted-foreground hover:text-foreground")}
+          >
+            {section.label}
+          </a>
+        ))}
+
+        <div
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-0 flex rounded-full bg-primary p-1",
+            ready && "nav-clip",
+          )}
+          style={{ clipPath: clip ?? "inset(0 100% 0 0 round 999px)" }}
+        >
+          {sections.map((section) => (
+            <span key={section.id} className={cn(linkClass, "text-primary-foreground")}>
+              {section.label}
+            </span>
+          ))}
         </div>
       </div>
     </nav>
